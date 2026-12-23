@@ -1,7 +1,7 @@
 // 音乐管理：默认曲目切换 + 本地音乐上传（对齐原版行为）
 const TRACKS = [
-  { url: '/audio/christmas-by-ikson.mp3', title: 'Christmas by Ikson' },
-  { url: '/audio/silent-night-music-box.mp3', title: 'Silent Night · Music Box' },
+  { url: 'audio/christmas-by-ikson.mp3', title: 'Christmas by Ikson' },
+  { url: 'audio/silent-night-music-box.mp3', title: 'Silent Night · Music Box' },
 ];
 
 export class MusicManager {

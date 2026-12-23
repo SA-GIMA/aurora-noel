@@ -204,7 +204,7 @@ const world = createWorld($('stage'), {
 // 图片加载完成后轻推一下舞台尺寸，触发重采样重绘
 {
   const bg = new Image();
-  bg.src = '/scene-bg.jpg';
+  bg.src = 'scene-bg.jpg';   // 文档相对路径：dev 根路径与 Pages 子路径都成立
   bg.onload = () => {
     const st = $('stage');
     st.style.height = 'calc(100% + 1px)';
