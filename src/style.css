@@ -669,7 +669,7 @@ input { font: inherit; }
   position: fixed;
   left: 50%;
   margin-left: -46px;          /* 居中（宽度 92 的一半），不占用 transform */
-  bottom: 112px;               /* 圣诞树正下方、dock 上方 */
+  bottom: 152px;               /* 圣诞树正下方偏上，避开 dock */
   z-index: 5;
   width: 92px;
   height: 64px;
@@ -790,7 +790,7 @@ input { font: inherit; }
   border-bottom: 1px solid rgba(122, 94, 58, 0.25);
 }
 .letter-body { font-size: 16px; line-height: 2; letter-spacing: 0.02em; color: #463a29; white-space: pre-wrap; }
-.letter-sign { margin-top: 22px; text-align: right; font-size: 15px; color: #5d4a30; }
+.letter-sign { margin-top: 22px; text-align: right; font-size: 15px; line-height: 1.9; color: #5d4a30; white-space: pre-line; }
 .letter-close {
   position: absolute;
   top: 12px; right: 14px;
@@ -806,7 +806,7 @@ input { font: inherit; }
 .letter-close:hover { background: rgba(255, 255, 255, 0.9); }
 
 @media (max-width: 640px) {
-  .envelope { margin-left: -38px; bottom: 104px; width: 76px; height: 54px; }
+  .envelope { margin-left: -38px; bottom: 138px; width: 76px; height: 54px; }
   .env-flap { height: 26px; }
   .env-letter { height: 42px; top: 5px; }
   .env-seal { width: 14px; height: 14px; top: 16px; margin-left: -7px; }
