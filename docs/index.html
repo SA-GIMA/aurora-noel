@@ -8,8 +8,8 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
     <title>Merry Christmas · Aurora Noël</title>
-    <script type="module" crossorigin src="./assets/index-o7Y7oDfr.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B9DZSCJ_.css">
+    <script type="module" crossorigin src="./assets/index-DR63OdF7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CC0-REnj.css">
   </head>
   <body>
     <!-- ============ 开场动画层 ============ -->
@@ -234,6 +234,24 @@
           </div>
         </div>
       </dialog>
+
+      <button id="envelope" class="envelope" aria-label="有一封信，点开看看" hidden>
+        <span class="env-letter"></span>
+        <span class="env-body"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal"></span>
+        <span class="env-hint">有一封信</span>
+      </button>
+
+      <div id="letter-modal" class="letter-modal" hidden>
+        <div class="letter-paper" role="dialog" aria-modal="true" aria-label="信">
+          <button id="letter-close" class="letter-close" aria-label="收起信">✕</button>
+          <p class="letter-title" id="letter-title"></p>
+          <p class="letter-date" id="letter-date"></p>
+          <div class="letter-body" id="letter-body"></div>
+          <p class="letter-sign" id="letter-sign"></p>
+        </div>
+      </div>
 
       <div id="toast" class="toast"></div>
     </div>
