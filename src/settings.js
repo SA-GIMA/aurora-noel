@@ -9,5 +9,5 @@ export const DEFAULT_SETTINGS = {
   box2: '#2d7561',
   bellColor: '#c4a6ef',
   spin: true,
-  showCountdown: true,
+  showCountdown: false,
 };

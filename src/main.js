@@ -191,6 +191,14 @@ const savedSettings = (() => {
 })();
 // 迁移：旧默认彩球金色 → 新默认浅紫（用户没有手动改过彩球色时才生效）
 if (savedSettings.bellColor === '#f2c14e') delete savedSettings.bellColor;
+// 一次性迁移：倒计时默认值从「显示」改为「隐藏」，清掉旧版持久化的 true
+// （只跑一次，之后用户手动开「显示」的选择不会被重置）
+try {
+  if (!localStorage.getItem('aurora-noel:cd-default-migrated')) {
+    if (savedSettings.showCountdown === true) delete savedSettings.showCountdown;
+    localStorage.setItem('aurora-noel:cd-default-migrated', '1');
+  }
+} catch { }
 const settings = { ...DEFAULT_SETTINGS, ...savedSettings };
 
 const world = createWorld($('stage'), {
@@ -353,7 +361,7 @@ syncSpin();
 
 // 倒计时开关
 function syncCountdown() {
-  const show = settings.showCountdown !== false;
+  const show = settings.showCountdown === true;   // 默认隐藏，显式开启才显示
   $('countdown').style.display = show ? '' : 'none';
   for (const b of $('seg-countdown').children) b.setAttribute('aria-pressed', String(Number(b.dataset.cd) === Number(show)));
 }
