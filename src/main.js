@@ -370,6 +370,13 @@ syncCountdown();
 // 回忆相册（对接 world.photos.update）
 // ============================================================
 const photoUrls = new Map();   // id → objectURL（释放用）
+// 内置默认照片：随页面自带，默认挂树旁；删除只记录在当前浏览器（localStorage）
+const DEFAULT_PHOTOS = [1, 2, 3, 4, 5].map((n) => ({ id: `def-${n}`, src: `photos/photo-${n}.jpg` }));
+const REMOVED_DEFAULTS_KEY = 'aurora-noel:removed-defaults';
+function removedDefaults() {
+  try { return new Set(JSON.parse(localStorage.getItem(REMOVED_DEFAULTS_KEY)) || []); }
+  catch { return new Set(); }
+}
 // 相册为空时的占位相框：米色空相纸（金色雪纹），让相框始终环绕圣诞树
 let placeholderUrl = null;
 function placeholderFrames() {
@@ -402,32 +409,44 @@ function placeholderFrames() {
 }
 async function refreshGallery() {
   const photos = await photoStore.all();
-  const items = photos.length
-    ? photos.map((p) => {
-        if (!photoUrls.has(p.id)) photoUrls.set(p.id, URL.createObjectURL(p.blob));
-        return { id: p.id, url: photoUrls.get(p.id) };
-      })
-    : placeholderFrames();
+  const userItems = photos.map((p) => {
+    if (!photoUrls.has(p.id)) photoUrls.set(p.id, URL.createObjectURL(p.blob));
+    return { id: p.id, url: photoUrls.get(p.id), builtin: false };
+  });
+  const removed = removedDefaults();
+  const defItems = DEFAULT_PHOTOS
+    .filter((d) => !removed.has(d.id))
+    .map((d) => ({ id: d.id, url: d.src, builtin: true }));
+  const ordered = [...defItems, ...userItems];   // 默认照片在前，用户上传追加在后
+  const items = ordered.length ? ordered : placeholderFrames();
   world.photos(items);   // createWorld 返回的 photos 本身就是 update 函数
-  syncGalleryGrid(photos);
+  syncGalleryGrid(ordered);
 }
-function syncGalleryGrid(photos) {
+function syncGalleryGrid(items) {
   const grid = $('gallery-grid');
   grid.innerHTML = '';
-  $('gallery-empty').hidden = photos.length > 0;
-  for (const p of photos) {
+  $('gallery-empty').hidden = items.length > 0;
+  for (const it of items) {
     const tile = document.createElement('div');
     tile.className = 'gallery-tile';
     const img = document.createElement('img');
-    img.src = photoUrls.get(p.id) || URL.createObjectURL(p.blob);
+    img.src = it.url;
     const rm = document.createElement('button');
     rm.className = 'remove-photo';
     rm.textContent = '✕';
     rm.setAttribute('aria-label', '删除');
     rm.addEventListener('click', async () => {
-      await photoStore.remove(p.id);
-      const url = photoUrls.get(p.id);
-      if (url) { URL.revokeObjectURL(url); photoUrls.delete(p.id); }
+      if (it.builtin) {
+        // 默认照片：不删文件，只记住「这个浏览器里移除了它」
+        const removed = removedDefaults();
+        removed.add(it.id);
+        try { localStorage.setItem(REMOVED_DEFAULTS_KEY, JSON.stringify([...removed])); } catch { }
+        toast('已移除这张默认照片');
+      } else {
+        await photoStore.remove(it.id);
+        const url = photoUrls.get(it.id);
+        if (url) { URL.revokeObjectURL(url); photoUrls.delete(it.id); }
+      }
       refreshGallery();
     });
     tile.append(img, rm);
@@ -448,10 +467,12 @@ $('photo-file').addEventListener('change', async (e) => {
   toast('照片已添加到树旁 ✦');
 });
 $('photo-clear').addEventListener('click', async () => {
+  // 只清用户上传的照片；内置默认照片不受影响（可在网格里逐张移除）
   await photoStore.clear();
   for (const url of photoUrls.values()) URL.revokeObjectURL(url);
   photoUrls.clear();
   refreshGallery();
+  toast('已清空上传的照片（默认照片保留）');
 });
 refreshGallery().catch((err) => console.warn('[gallery]', err));
 
