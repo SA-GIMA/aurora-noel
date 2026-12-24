@@ -5,6 +5,7 @@ import { startCountdown } from './countdown.js';
 import { MusicManager } from './music.js';
 import { photoStore } from './gallery.js';
 import { loadLocalBlessing, saveLocalBlessing } from './greeting.js';
+import { LETTER } from './letter.js';
 import { startForegroundSnow, attachSparkleBurst, startConfetti, bellChime } from './effects.js';
 import './style.css';
 
@@ -110,6 +111,7 @@ function enter(withMusic) {
   entered = true;
   $('intro').classList.add('closing');
   document.querySelector('.app').classList.add('entered');   // 触发标题逐字浮现
+  setTimeout(() => { $('envelope').hidden = false; }, 1600);  // 进场后信封滑入
   setTimeout(() => {
     $('intro').classList.add('gone');
     stopIntroSnow();
@@ -373,6 +375,38 @@ $('seg-countdown').addEventListener('click', (e) => {
   syncCountdown();
 });
 syncCountdown();
+
+// ============================================================
+// 信封与信纸（信的内容在 src/letter.js 里改）
+// ============================================================
+{
+  $('letter-title').textContent = LETTER.title;
+  $('letter-date').textContent = LETTER.date;
+  $('letter-body').textContent = LETTER.body;
+  $('letter-sign').textContent = LETTER.sign;
+
+  const modal = $('letter-modal');
+
+  function openLetter() {
+    $('envelope').classList.add('opened');
+    setTimeout(() => {
+      modal.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('show')));
+    }, 420);   // 等封盖掀开的动画走到一半
+  }
+  function closeLetter() {
+    modal.classList.remove('show');
+    setTimeout(() => {
+      modal.hidden = true;
+      $('envelope').classList.remove('opened');   // 复位，下次点还能再演一遍拆信
+    }, 360);
+  }
+
+  $('envelope').addEventListener('click', openLetter);
+  $('letter-close').addEventListener('click', closeLetter);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeLetter(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeLetter(); });
+}
 
 // ============================================================
 // 回忆相册（对接 world.photos.update）

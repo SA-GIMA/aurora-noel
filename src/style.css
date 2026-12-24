@@ -663,3 +663,151 @@ input { font: inherit; }
   .intro-skip { right: 13px; }
   .panel { width: min(420px, 100vw); }
 }
+
+/* ============ 信封 ============ */
+.envelope {
+  position: fixed;
+  left: 26px;
+  bottom: 34px;
+  z-index: 5;
+  width: 76px;
+  height: 54px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  perspective: 420px;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  transform: rotate(-5deg);
+  animation: env-in 0.7s cubic-bezier(0.22, 0.9, 0.32, 1.2) both;
+  transition: transform 0.35s ease;
+}
+.envelope[hidden] { display: none; }
+.envelope:hover { transform: rotate(-2deg) translateY(-5px); }
+@keyframes env-in {
+  from { opacity: 0; transform: translateY(26px) rotate(-10deg); }
+  to { opacity: 1; transform: translateY(0) rotate(-5deg); }
+}
+.env-letter {
+  position: absolute;
+  left: 7px; right: 7px; top: 5px;
+  height: 42px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f6ecd6, #ecdab4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.env-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background:
+    linear-gradient(117deg, transparent 46%, rgba(245, 216, 170, 0.13) 47.5% 52.5%, transparent 54%),
+    linear-gradient(243deg, transparent 46%, rgba(245, 216, 170, 0.13) 47.5% 52.5%, transparent 54%),
+    linear-gradient(160deg, #243848, #122433);
+  border: 1px solid rgba(245, 216, 170, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.env-flap {
+  position: absolute;
+  left: -1px; right: -1px; top: -1px;
+  height: 27px;
+  background: linear-gradient(180deg, #2c4052, #1a2c3b);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.env-seal {
+  position: absolute;
+  left: 50%; top: 17px;
+  width: 15px; height: 15px;
+  margin-left: -7.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a8f, #d63a4a 60%, #a32537);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 0 3px rgba(120, 10, 25, 0.8);
+  transition: opacity 0.3s ease;
+}
+.env-hint {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #cfdbd9;
+  opacity: 0.85;
+  animation: env-hint-pulse 2.4s ease-in-out infinite;
+}
+@keyframes env-hint-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+/* 拆开：封盖掀起、火漆淡出、信纸探出 */
+.envelope.opened .env-flap { transform: rotateX(178deg); }
+.envelope.opened .env-seal { opacity: 0; }
+.envelope.opened .env-letter { transform: translateY(-24px); }
+
+/* ============ 信纸弹层 ============ */
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 16, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.letter-modal[hidden] { display: none; }
+.letter-modal.show { opacity: 1; }
+.letter-paper {
+  position: relative;
+  width: min(520px, 92vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 34px 38px 26px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(transparent 0 31px, rgba(122, 94, 58, 0.09) 31px 32px),
+    linear-gradient(175deg, #f8efdc, #f0e2c4);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(122, 94, 58, 0.07);
+  color: #4a3a28;
+  font-family: var(--serif);
+  transform: translateY(28px) scale(0.96);
+  transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1.1);
+}
+.letter-modal.show .letter-paper { transform: none; }
+.letter-title { font-size: 22px; letter-spacing: 0.08em; color: #3c2f1f; margin-bottom: 4px; }
+.letter-date {
+  font-size: 12px; letter-spacing: 0.15em; color: #8a7452;
+  margin-bottom: 18px; padding-bottom: 12px;
+  border-bottom: 1px solid rgba(122, 94, 58, 0.25);
+}
+.letter-body { font-size: 16px; line-height: 2; letter-spacing: 0.02em; color: #463a29; white-space: pre-wrap; }
+.letter-sign { margin-top: 22px; text-align: right; font-size: 15px; color: #5d4a30; }
+.letter-close {
+  position: absolute;
+  top: 12px; right: 14px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(122, 94, 58, 0.35);
+  background: rgba(255, 255, 255, 0.5);
+  color: #6b5638;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.letter-close:hover { background: rgba(255, 255, 255, 0.9); }
+
+@media (max-width: 640px) {
+  .envelope { left: 14px; bottom: 16px; width: 64px; height: 46px; }
+  .env-flap { height: 23px; }
+  .env-letter { height: 36px; top: 4px; }
+  .env-seal { width: 13px; height: 13px; top: 14px; margin-left: -6.5px; }
+  .letter-paper { padding: 26px 24px 22px; }
+}

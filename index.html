@@ -233,6 +233,24 @@
         </div>
       </dialog>
 
+      <button id="envelope" class="envelope" aria-label="有一封信，点开看看" hidden>
+        <span class="env-letter"></span>
+        <span class="env-body"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal"></span>
+        <span class="env-hint">有一封信</span>
+      </button>
+
+      <div id="letter-modal" class="letter-modal" hidden>
+        <div class="letter-paper" role="dialog" aria-modal="true" aria-label="信">
+          <button id="letter-close" class="letter-close" aria-label="收起信">✕</button>
+          <p class="letter-title" id="letter-title"></p>
+          <p class="letter-date" id="letter-date"></p>
+          <div class="letter-body" id="letter-body"></div>
+          <p class="letter-sign" id="letter-sign"></p>
+        </div>
+      </div>
+
       <div id="toast" class="toast"></div>
     </div>
 
