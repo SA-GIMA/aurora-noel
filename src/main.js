@@ -424,7 +424,6 @@ syncSample();
   }
   globalThis.__onEnvelopeTap = openLetter;   // 3D 信封点击回调（world.js 补丁触发）
 
-  $('envelope').addEventListener('click', openLetter);
   $('letter-close').addEventListener('click', closeLetter);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeLetter(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeLetter(); });
