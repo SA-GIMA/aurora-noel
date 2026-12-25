@@ -199,6 +199,11 @@ try {
     if (savedSettings.showCountdown === true) delete savedSettings.showCountdown;
     localStorage.setItem('aurora-noel:cd-default-migrated', '1');
   }
+  // 一次性迁移：示例作品集默认值从「隐藏」改回「显示」，清掉旧版持久化的 false
+  if (!localStorage.getItem('aurora-noel:sample-default-migrated')) {
+    if (savedSettings.showSamplePhotos === false) delete savedSettings.showSamplePhotos;
+    localStorage.setItem('aurora-noel:sample-default-migrated', '1');
+  }
 } catch { }
 const settings = { ...DEFAULT_SETTINGS, ...savedSettings };
 
