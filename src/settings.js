@@ -10,4 +10,5 @@ export const DEFAULT_SETTINGS = {
   bellColor: '#c4a6ef',
   spin: true,
   showCountdown: false,
+  showSamplePhotos: false,
 };

@@ -196,7 +196,14 @@
 
             <section class="panel-section" data-section="gallery">
               <h3>回忆相册</h3>
-              <p class="share-hint">页面自带 5 张默认回忆；上传的照片会追加在后面，仅保存在当前浏览器。</p>
+              <p class="share-hint">上传的照片会挂到树旁，仅保存在当前浏览器；页面自带的示例照片默认不显示。</p>
+              <div class="panel-group">
+                <h4>示例作品集</h4>
+                <div class="segmented" id="seg-sample">
+                  <button data-sample="1" aria-pressed="false">显示</button>
+                  <button data-sample="0" aria-pressed="true">隐藏</button>
+                </div>
+              </div>
               <div class="gallery-actions">
                 <label class="secondary upload-btn">上传照片<input id="photo-file" type="file" accept="image/*" multiple hidden /></label>
                 <button type="button" id="photo-clear" class="secondary">清空</button>
@@ -216,6 +223,25 @@
                   <button type="submit" class="primary">保存祝福</button>
                 </div>
                 <p class="name-preview" id="bf-preview"></p>
+              </form>
+            </section>
+
+            <section class="panel-section" data-section="letter">
+              <h3>信件内容</h3>
+              <p class="share-hint">改完点「保存信件」，信封里的信立即更新，只保存在当前浏览器。</p>
+              <form id="letter-form" class="blessing-form">
+                <p class="field-title">抬头</p>
+                <input id="lf-title" class="text-field" type="text" maxlength="20" />
+                <p class="field-title">副题</p>
+                <input id="lf-date" class="text-field" type="text" maxlength="40" />
+                <p class="field-title">正文</p>
+                <textarea id="lf-body" class="text-field letter-field" rows="9"></textarea>
+                <p class="field-title">落款（可两行）</p>
+                <textarea id="lf-sign" class="text-field letter-field" rows="2"></textarea>
+                <div class="name-actions">
+                  <button type="submit" class="primary">保存信件</button>
+                  <button type="button" id="letter-reset" class="secondary">恢复默认</button>
+                </div>
               </form>
             </section>
 

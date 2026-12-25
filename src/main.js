@@ -376,14 +376,38 @@ $('seg-countdown').addEventListener('click', (e) => {
 });
 syncCountdown();
 
+// 示例作品集开关（回忆相册面板）
+function syncSample() {
+  const show = settings.showSamplePhotos === true;
+  for (const b of $('seg-sample').children) b.setAttribute('aria-pressed', String(Number(b.dataset.sample) === Number(show)));
+}
+$('seg-sample').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-sample]');
+  if (!btn) return;
+  settings.showSamplePhotos = Number(btn.dataset.sample) === 1;
+  persist();
+  syncSample();
+  refreshGallery().catch((err) => console.warn('[gallery]', err));
+  toast(settings.showSamplePhotos ? '示例作品集已挂到树旁 ✦' : '示例作品集已隐藏');
+});
+syncSample();
+
 // ============================================================
-// 信封与信纸（信的内容在 src/letter.js 里改）
+// 信封与信纸（默认内容在 src/letter.js，可在设置面板「信件内容」里覆盖）
 // ============================================================
 {
-  $('letter-title').textContent = LETTER.title;
-  $('letter-date').textContent = LETTER.date;
-  $('letter-body').textContent = LETTER.body;
-  $('letter-sign').textContent = LETTER.sign;
+  const LETTER_STORE_KEY = 'aurora-noel:letter';
+  function storedLetter() {
+    try { return JSON.parse(localStorage.getItem(LETTER_STORE_KEY)) || null; } catch { return null; }
+  }
+  const letterNow = () => storedLetter() || LETTER;
+  function applyLetter(l) {
+    $('letter-title').textContent = l.title;
+    $('letter-date').textContent = l.date;
+    $('letter-body').textContent = l.body;
+    $('letter-sign').textContent = l.sign;
+  }
+  applyLetter(letterNow());
 
   const modal = $('letter-modal');
 
@@ -406,13 +430,41 @@ syncCountdown();
   $('letter-close').addEventListener('click', closeLetter);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeLetter(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeLetter(); });
+
+  // 信件编辑器（设置面板「信件内容」）
+  function fillLetterEditor(l) {
+    $('lf-title').value = l.title;
+    $('lf-date').value = l.date;
+    $('lf-body').value = l.body;
+    $('lf-sign').value = l.sign;
+  }
+  fillLetterEditor(letterNow());
+  $('letter-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const l = {
+      title: $('lf-title').value.trim() || LETTER.title,
+      date: $('lf-date').value.trim(),
+      body: $('lf-body').value,
+      sign: $('lf-sign').value,
+    };
+    try { localStorage.setItem(LETTER_STORE_KEY, JSON.stringify(l)); } catch { }
+    applyLetter(l);
+    toast('信件已保存 ✉');
+  });
+  $('letter-reset').addEventListener('click', () => {
+    try { localStorage.removeItem(LETTER_STORE_KEY); } catch { }
+    fillLetterEditor(LETTER);
+    applyLetter(LETTER);
+    toast('已恢复默认信件');
+  });
 }
 
 // ============================================================
 // 回忆相册（对接 world.photos.update）
 // ============================================================
 const photoUrls = new Map();   // id → objectURL（释放用）
-// 内置默认照片：随页面自带，默认挂树旁；删除只记录在当前浏览器（localStorage）
+// 内置示例照片：随页面自带，默认隐藏，设置面板「示例作品集」打开后才挂树旁；
+// 显示期间删除只记录在当前浏览器（localStorage）
 const DEFAULT_PHOTOS = [1, 2, 3, 4, 5].map((n) => ({ id: `def-${n}`, src: `photos/photo-${n}.jpg` }));
 const REMOVED_DEFAULTS_KEY = 'aurora-noel:removed-defaults';
 function removedDefaults() {
@@ -456,9 +508,9 @@ async function refreshGallery() {
     return { id: p.id, url: photoUrls.get(p.id), builtin: false };
   });
   const removed = removedDefaults();
-  const defItems = DEFAULT_PHOTOS
-    .filter((d) => !removed.has(d.id))
-    .map((d) => ({ id: d.id, url: d.src, builtin: true }));
+  const defItems = settings.showSamplePhotos === true
+    ? DEFAULT_PHOTOS.filter((d) => !removed.has(d.id)).map((d) => ({ id: d.id, url: d.src, builtin: true }))
+    : [];
   const ordered = [...defItems, ...userItems];   // 默认照片在前，用户上传追加在后
   const items = ordered.length ? ordered : placeholderFrames();
   world.photos(items);   // createWorld 返回的 photos 本身就是 update 函数
