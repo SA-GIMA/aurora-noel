@@ -111,7 +111,6 @@ function enter(withMusic) {
   entered = true;
   $('intro').classList.add('closing');
   document.querySelector('.app').classList.add('entered');   // 触发标题逐字浮现
-  setTimeout(() => { $('envelope').hidden = false; }, 1600);  // 进场后信封滑入
   setTimeout(() => {
     $('intro').classList.add('gone');
     stopIntroSnow();
@@ -412,7 +411,6 @@ syncSample();
   const modal = $('letter-modal');
 
   function openLetter() {
-    $('envelope').classList.add('opened');
     setTimeout(() => {
       modal.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('show')));
@@ -422,9 +420,9 @@ syncSample();
     modal.classList.remove('show');
     setTimeout(() => {
       modal.hidden = true;
-      $('envelope').classList.remove('opened');   // 复位，下次点还能再演一遍拆信
     }, 360);
   }
+  globalThis.__onEnvelopeTap = openLetter;   // 3D 信封点击回调（world.js 补丁触发）
 
   $('envelope').addEventListener('click', openLetter);
   $('letter-close').addEventListener('click', closeLetter);
@@ -467,39 +465,55 @@ const photoUrls = new Map();   // id → objectURL（释放用）
 // 显示期间删除只记录在当前浏览器（localStorage）
 const DEFAULT_PHOTOS = [1, 2, 3, 4, 5].map((n) => ({ id: `def-${n}`, src: `photos/photo-${n}.jpg` }));
 const REMOVED_DEFAULTS_KEY = 'aurora-noel:removed-defaults';
+// 3D 信封：作为一枚特殊"照片"注入相框系统（world.js 里 __env 走专属落位与点击回调）
+const ENVELOPE_ITEM = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 640;
+  const g = c.getContext('2d');
+  // 信纸底
+  const bg = g.createLinearGradient(0, 0, 640, 640);
+  bg.addColorStop(0, '#f8efda');
+  bg.addColorStop(1, '#ecd7ae');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 640, 640);
+  // 信封主体
+  g.fillStyle = '#e7cf9f';
+  g.strokeStyle = '#b99b62';
+  g.lineWidth = 5;
+  g.beginPath();
+  if (g.roundRect) g.roundRect(88, 190, 464, 300, 18); else g.rect(88, 190, 464, 300);
+  g.fill();
+  g.stroke();
+  // 封盖折线
+  g.beginPath();
+  g.moveTo(96, 210);
+  g.lineTo(320, 400);
+  g.lineTo(544, 210);
+  g.stroke();
+  // 火漆印
+  const seal = g.createRadialGradient(320, 396, 6, 320, 396, 46);
+  seal.addColorStop(0, '#ff8a8f');
+  seal.addColorStop(.6, '#d63a4a');
+  seal.addColorStop(1, '#a32537');
+  g.fillStyle = seal;
+  g.beginPath();
+  g.arc(320, 396, 44, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#7c1224';
+  g.font = '600 40px "Ma Shan Zheng","Kaiti SC","STKaiti",serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('✦', 320, 398);
+  // 提示字
+  g.fillStyle = '#8a6f42';
+  g.font = '500 44px "Ma Shan Zheng","Kaiti SC","STKaiti",serif';
+  g.fillText('点 开 看 信', 320, 556);
+  return c.toDataURL('image/png');
+})();
+const envelopeItem = { id: '__env', url: ENVELOPE_ITEM };
 function removedDefaults() {
   try { return new Set(JSON.parse(localStorage.getItem(REMOVED_DEFAULTS_KEY)) || []); }
   catch { return new Set(); }
-}
-// 相册为空时的占位相框：米色空相纸（金色雪纹），让相框始终环绕圣诞树
-let placeholderUrl = null;
-function placeholderFrames() {
-  if (!placeholderUrl) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 320;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 320, 320);
-    g.addColorStop(0, '#f4ecdb');
-    g.addColorStop(1, '#e7dbc2');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 320, 320);
-    ctx.strokeStyle = 'rgba(173, 148, 113, 0.55)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(26, 26, 268, 268);
-    ctx.strokeStyle = 'rgba(173, 148, 113, 0.28)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(34, 34, 252, 252);
-    ctx.fillStyle = 'rgba(173, 148, 113, 0.5)';
-    ctx.font = '64px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('❄', 160, 148);
-    ctx.font = '22px serif';
-    ctx.fillStyle = 'rgba(140, 116, 84, 0.75)';
-    ctx.fillText('在这里放一张回忆', 160, 222);
-    placeholderUrl = c.toDataURL('image/png');
-  }
-  return [0, 1, 2, 3, 4].map((i) => ({ id: `__ph${i}`, url: placeholderUrl }));
 }
 async function refreshGallery() {
   const photos = await photoStore.all();
@@ -511,10 +525,9 @@ async function refreshGallery() {
   const defItems = settings.showSamplePhotos === true
     ? DEFAULT_PHOTOS.filter((d) => !removed.has(d.id)).map((d) => ({ id: d.id, url: d.src, builtin: true }))
     : [];
-  const ordered = [...defItems, ...userItems];   // 默认照片在前，用户上传追加在后
-  const items = ordered.length ? ordered : placeholderFrames();
-  world.photos(items);   // createWorld 返回的 photos 本身就是 update 函数
-  syncGalleryGrid(ordered);
+  const ordered = [...defItems, ...userItems, envelopeItem];   // 示例照片在前，用户上传追加，信封常驻
+  world.photos(ordered);   // createWorld 返回的 photos 本身就是 update 函数
+  syncGalleryGrid([...defItems, ...userItems]);
 }
 function syncGalleryGrid(items) {
   const grid = $('gallery-grid');

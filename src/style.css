@@ -674,91 +674,6 @@ textarea#lf-sign { min-height: 54px; }
   .panel { width: min(420px, 100vw); }
 }
 
-/* ============ 信封 ============ */
-.envelope {
-  position: fixed;
-  left: 50%;
-  margin-left: -46px;          /* 居中（宽度 92 的一半），不占用 transform */
-  bottom: 152px;               /* 圣诞树正下方偏上，避开 dock */
-  z-index: 5;
-  width: 92px;
-  height: 64px;
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  perspective: 420px;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5));
-  transform: rotate(-4deg);
-  animation: env-in 0.7s cubic-bezier(0.22, 0.9, 0.32, 1.2) both;
-  transition: transform 0.35s ease;
-}
-.envelope[hidden] { display: none; }
-.envelope:hover { transform: rotate(-1deg) translateY(-5px) scale(1.04); }
-@keyframes env-in {
-  from { opacity: 0; transform: translateY(30px) rotate(-9deg); }
-  to { opacity: 1; transform: translateY(0) rotate(-4deg); }
-}
-.env-letter {
-  position: absolute;
-  left: 8px; right: 8px; top: 6px;
-  height: 50px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #f6ecd6, #ecdab4);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-.env-body {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
-  background:
-    linear-gradient(117deg, transparent 46%, rgba(245, 216, 170, 0.13) 47.5% 52.5%, transparent 54%),
-    linear-gradient(243deg, transparent 46%, rgba(245, 216, 170, 0.13) 47.5% 52.5%, transparent 54%),
-    linear-gradient(160deg, #243848, #122433);
-  border: 1px solid rgba(245, 216, 170, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-.env-flap {
-  position: absolute;
-  left: -1px; right: -1px; top: -1px;
-  height: 31px;
-  background: linear-gradient(180deg, #2c4052, #1a2c3b);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: 50% 0;
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.env-seal {
-  position: absolute;
-  left: 50%; top: 19px;
-  width: 17px; height: 17px;
-  margin-left: -8.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a8f, #d63a4a 60%, #a32537);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 0 3px rgba(120, 10, 25, 0.8);
-  transition: opacity 0.3s ease;
-}
-.env-hint {
-  position: absolute;
-  top: calc(100% + 9px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: #cfdbd9;
-  opacity: 0.85;
-  animation: env-hint-pulse 2.4s ease-in-out infinite;
-}
-@keyframes env-hint-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.95; }
-}
-/* 拆开：封盖掀起、火漆淡出、信纸探出 */
-.envelope.opened .env-flap { transform: rotateX(178deg); }
-.envelope.opened .env-seal { opacity: 0; }
-.envelope.opened .env-letter { transform: translateY(-30px); }
-
 /* ============ 信纸弹层 ============ */
 .letter-modal {
   position: fixed;
@@ -816,9 +731,5 @@ textarea#lf-sign { min-height: 54px; }
 .letter-close:hover { background: rgba(255, 255, 255, 0.9); }
 
 @media (max-width: 640px) {
-  .envelope { margin-left: -38px; bottom: 138px; width: 76px; height: 54px; }
-  .env-flap { height: 26px; }
-  .env-letter { height: 42px; top: 5px; }
-  .env-seal { width: 14px; height: 14px; top: 16px; margin-left: -7px; }
   .letter-paper { padding: 26px 24px 22px; }
 }
